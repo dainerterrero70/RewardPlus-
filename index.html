@@ -117,6 +117,7 @@
 
 if (session) loadTasks();
     }
+    if (session) loadEarnings();
     async function loadTasks() {
   const { data, error } = await client
     .from("tasks")
