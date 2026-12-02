@@ -116,8 +116,8 @@
   session ? session.user.email : "";
 
 if (session) loadTasks();
+   if (session) loadEarnings();
     }
-    if (session) loadEarnings();
     async function loadTasks() {
   const { data, error } = await client
     .from("tasks")
