@@ -82,7 +82,24 @@
 </div>
 
   <h3>Solicitar retiro</h3>
+
+<div id="withdrawalSection">
   <p>Consulta tus fondos disponibles para retirar.</p>
+
+  <label for="withdrawAmount">Cantidad en USDT:</label>
+  <input id="withdrawAmount" type="number" min="0" step="0.01"
+    placeholder="Cantidad que deseas retirar">
+
+  <label for="withdrawWallet">Tu dirección BEP20:</label>
+  <input id="withdrawWallet" type="text"
+    placeholder="Dirección de tu billetera">
+
+  <button id="requestWithdrawal" type="button">
+    Solicitar retiro
+  </button>
+
+  <p id="withdrawMessage"></p>
+</div>
 
   <h3>Mi perfil</h3>
   <p>Tu cuenta personal de RewardPlus.</p>
