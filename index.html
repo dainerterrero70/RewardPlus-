@@ -152,6 +152,50 @@ if (session) loadTasks();
     list.appendChild(item);
   });
       }
+    async function loadEarnings() {
+  const list = document.getElementById("earningsList");
+
+  list.textContent = "Cargando historial de recompensas...";
+
+  const { data: userData, error: userError } =
+    await client.auth.getUser();
+
+  if (userError || !userData.user) {
+    list.textContent = "No se pudo identificar tu cuenta.";
+    return;
+  }
+
+  const { data, error } = await client
+    .from("reward_ledger")
+    .select("entry_type, amount, note, created_at")
+    .eq("user_id", userData.user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "No se pudo cargar el historial.";
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent =
+      "Todavía no tienes recompensas registradas.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  data.forEach(entry => {
+    const item = document.createElement("p");
+
+    item.textContent =
+      entry.entry_type + " — " +
+      entry.amount + " USDT" +
+      (entry.note ? " — " + entry.note : "");
+
+    list.appendChild(item);
+  });
+      }
     document.getElementById("signup").onclick = async () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
