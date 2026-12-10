@@ -214,6 +214,50 @@ if (session) loadTasks();
     list.appendChild(item);
   });
       }
+    document.getElementById("requestWithdrawal").onclick = async () => {
+  const amount = Number(
+    document.getElementById("withdrawAmount").value
+  );
+
+  const wallet = document.getElementById("withdrawWallet").value.trim();
+  const result = document.getElementById("withdrawalMessage");
+  const button = document.getElementById("requestWithdrawal");
+
+  if (!amount || amount <= 0) {
+    result.textContent = "Introduce una cantidad válida.";
+    return;
+  }
+
+  if (!wallet) {
+    result.textContent = "Introduce tu dirección BEP20.";
+    return;
+  }
+
+  button.disabled = true;
+  result.textContent = "Enviando solicitud...";
+
+  try {
+    const { data, error } = await client.rpc(
+      "request_withdrawal",
+      {
+        p_amount: amount,
+        p_wallet_address: wallet
+      }
+    );
+
+    if (error) throw error;
+
+    result.textContent =
+      "¡Solicitud enviada! Está pendiente de revisión.";
+
+    document.getElementById("withdrawAmount").value = "";
+
+  } catch (error) {
+    result.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
     document.getElementById("signup").onclick = async () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
