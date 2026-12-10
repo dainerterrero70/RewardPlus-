@@ -216,11 +216,11 @@ if (session) loadTasks();
       }
     document.getElementById("requestWithdrawal").onclick = async () => {
   const amount = Number(
-    document.getElementById("withdrawAmount").value
+    document.getElementById("withdrawalAmount").value
   );
 
-  const wallet = document.getElementById("withdrawWallet").value.trim();
-  const result = document.getElementById("withdrawMessage");
+  const wallet = document.getElementById("withdrawalWallet").value.trim();
+  const result = document.getElementById("withdrawalMessage");
   const button = document.getElementById("requestWithdrawal");
 
   if (!amount || amount <= 0) {
