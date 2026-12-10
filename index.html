@@ -216,7 +216,7 @@ if (session) loadTasks();
       }
     document.getElementById("requestWithdrawal").onclick = async () => {
   const amount = Number(
-    document.getElementById("withdrawalAmount")
+    document.getElementById("withdrawalAmount").value
   );
 
   const wallet = document.getElementById("withdrawWallet").value.trim();
