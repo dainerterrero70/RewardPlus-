@@ -135,7 +135,8 @@
 if (session) loadTasks();
    if (session) loadEarnings();
     }
-    async function loadTasks() {
+    
+async function loadTasks() {
   const { data, error } = await client
     .from("tasks")
     .select("id, title, description, reward_amount")
@@ -154,6 +155,14 @@ if (session) loadTasks();
     return;
   }
 
+  const { data: userData, error: userError } =
+    await client.auth.getUser();
+
+  if (userError || !userData.user) {
+    list.textContent = "Debes iniciar sesión.";
+    return;
+  }
+
   list.innerHTML = "";
 
   data.forEach(task => {
@@ -161,61 +170,112 @@ if (session) loadTasks();
     const title = document.createElement("h4");
     const description = document.createElement("p");
     const reward = document.createElement("p");
+    const proof = document.createElement("textarea");
+    const button = document.createElement("button");
+    const message = document.createElement("p");
 
     title.textContent = task.title;
     description.textContent = task.description || "";
-    reward.textContent = "Recompensa: " + task.reward_amount + " USDT";
+    reward.textContent =
+      "Recompensa: " + task.reward_amount + " USDT";
 
-    item.append(title, description, reward);
+    proof.placeholder = "Escribe aquí la prueba de tu tarea";
+    proof.rows = 3;
+
+    button.textContent = "Enviar tarea";
+
+    button.onclick = async () => {
+      const proofText = proof.value.trim();
+
+      if (!proofText) {
+        message.textContent = "Debes escribir una prueba.";
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = "Enviando tarea...";
+
+      const { error } = await client
+        .from("task_submissions")
+        .insert({
+          task_id: task.id,
+          user_id: userData.user.id,
+          proof_text: proofText
+        });
+
+      if (error) {
+        console.error(error);
+        message.textContent =
+          "No se pudo enviar. Inténtalo nuevamente.";
+        button.disabled = false;
+        return;
+      }
+
+      message.textContent =
+        "Tarea enviada. Pendiente de revisión.";
+      proof.disabled = true;
+      button.textContent = "Tarea enviada";
+    };
+
+    item.append(
+      title,
+      description,
+      reward,
+      proof,
+      button,
+      message
+    );
+
     list.appendChild(item);
   });
       }
-    async function loadEarnings() {
-  const list = document.getElementById("earningsList");
+        
+    async función  loadEarnings ) {( 
+  const   lista = document.getElementById ( " earningsList  "  ) ; 
 
-  list.textContent = "Cargando historial de recompensas...";
+  lista . textContent = "Cargando historial de recompensas..." ;
 
-  const { data: userData, error: userError } =
-    await client.auth.getUser();
+  const   {   datos : datos  de usuario , error : error de usuario   } =
+    esperar   cliente . autenticidad . obtenerUsuario  (  ) ;
 
-  if (userError || !userData.user) {
-    list.textContent = "No se pudo identificar tu cuenta.";
-    return;
+      .  )  {
+    lista . textContent = "No se pudo identificar tu cuenta." ;
+    devolver ;
   }
 
-  const { data, error } = await client
-    .from("reward_ledger")
-    .select("entry_type, amount, note, created_at")
-    .eq("user_id", userData.user.id)
-    .order("created_at", { ascending: false });
+  const  {  datos , error  } = esperar  cliente
+de ( "reward_ledger" )
+seleccionar ( "tipo_entrada, importe, nota, creado_en" )
+eq ( "user_id" , userData . user . id )
+orden ( "created_at" , {  ascending : false  } ) ;
 
-  if (error) {
-    list.textContent = "No se pudo cargar el historial.";
-    console.error(error);
-    return;
+  si  ( error )  {
+    lista . textContent = "No se pudo cargar el historial." ;
+    consola.error ( error ) ;​​
+    devolver ;
   }
 
-  if (!data || data.length === 0) {
-    list.textContent =
-      "Todavía no tienes recompensas registradas.";
-    return;
+  si  ( ! datos || datos . longitud === 0 )  {
+    lista.textoContenido =​​
+      "Todavía no tienes recompensas registradas." ;
+    devolver ;
   }
 
-  list.innerHTML = "";
+  lista . innerHTML = "" ;
 
-  data.forEach(entry => {
-    const item = document.createElement("p");
+  datos.forEach ( entrada = > {​
+    const  item = document.createElement ( " p " ) ;
 
-    item.textContent =
-      entry.entry_type + " — " +
-      entry.amount + " USDT" +
-      (entry.note ? " — " + entry.note : "");
+    elemento.textoContenido =​​elemento.textoContenido =​​
+      entrada. tipo_de_entrada + " — " +entrada . tipo_de_entrada + " — " +
+      entrada . importar + " USDT" +entrada . importe + " USDT" +
+      (entrada.nota ? " — " + entrada.nota : "");(entry.note ? " — " + entry.note : "");
 
-    list.appendChild(item);
-  });
-      }
-    document.getElementById("requestWithdrawal").onclick = async () => {
-  const amount = Number(
+    list.appendChild(item);list.appendChild(item);
+  });});
+      }}
+    document.getElementById("requestWithdrawal").onclick = async () => {document.getElementById("requestWithdrawal").onclick = async () => {
+  const cantidad = Número(
     document.getElementById("withdrawAmount").value
   );
 
@@ -223,9 +283,9 @@ if (session) loadTasks();
   const result = document.getElementById("withdrawMessage");
   const button = document.getElementById("requestWithdrawal");
 
-  if (!amount || amount <= 0) {
-    result.textContent = "Introduce una cantidad válida.";
-    return;
+  si (!cantidad || cantidad <= 0) {
+    result.textContent = "Introduzca una cantidad válida.";
+    devolver;
   }
 
   if (!wallet) {
