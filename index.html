@@ -230,50 +230,50 @@ async function loadTasks() {
   });
       }
         
-    async función  loadEarnings ) {( 
-  const   lista = document.getElementById ( " earningsList  "  ) ; 
+  async function loadEarnings() {
+  const list = document.getElementById("earningsList");
 
-  lista . textContent = "Cargando historial de recompensas..." ;
+  list.textContent = "Cargando historial de recompensas...";
 
-  const   {   datos : datos  de usuario , error : error de usuario   } =
-    esperar   cliente . autenticidad . obtenerUsuario  (  ) ;
+  const { data: userData, error: userError } =
+    await client.auth.getUser();
 
-      .  )  {
-    lista . textContent = "No se pudo identificar tu cuenta." ;
-    devolver ;
+  if (userError || !userData.user) {
+    list.textContent = "No se pudo identificar tu cuenta.";
+    return;
   }
 
-  const  {  datos , error  } = esperar  cliente
-de ( "reward_ledger" )
-seleccionar ( "tipo_entrada, importe, nota, creado_en" )
-eq ( "user_id" , userData . user . id )
-orden ( "created_at" , {  ascending : false  } ) ;
+  const { data, error } = await client
+    .from("reward_ledger")
+    .select("entry_type, amount, note, created_at")
+    .eq("user_id", userData.user.id)
+    .order("created_at", { ascending: false });
 
-  si  ( error )  {
-    lista . textContent = "No se pudo cargar el historial." ;
-    consola.error ( error ) ;​​
-    devolver ;
+  if (error) {
+    list.textContent = "No se pudo cargar el historial.";
+    console.error(error);
+    return;
   }
 
-  si  ( ! datos || datos . longitud === 0 )  {
-    lista.textoContenido =​​
-      "Todavía no tienes recompensas registradas." ;
-    devolver ;
+  if (!data || data.length === 0) {
+    list.textContent = "Todavía no tienes recompensas registradas.";
+    return;
   }
 
-  lista . innerHTML = "" ;
+  list.innerHTML = "";
 
-  datos.forEach ( entrada = > {​
-    const  item = document.createElement ( " p " ) ;
+  data.forEach(entry => {
+    const item = document.createElement("p");
 
-    elemento.textoContenido =​​elemento.textoContenido =​​
-      entrada. tipo_de_entrada + " — " +entrada . tipo_de_entrada + " — " +
-      entrada . importar + " USDT" +entrada . importe + " USDT" +
-      (entrada.nota ? " — " + entrada.nota : "");(entry.note ? " — " + entry.note : "");
+    item.textContent =
+      entry.entry_type + " - " +
+      entry.amount + " USDT" +
+      (entry.note ? " - " + entry.note : "");
 
-    list.appendChild(item);list.appendChild(item);
-  });});
-      }}
+    list.appendChild(item);
+  });
+}
+    
     document.getElementById("requestWithdrawal").onclick = async () => {document.getElementById("requestWithdrawal").onclick = async () => {
   const cantidad = Número(
     document.getElementById("withdrawAmount").value
